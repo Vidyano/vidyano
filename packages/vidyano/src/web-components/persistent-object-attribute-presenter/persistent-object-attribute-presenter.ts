@@ -94,8 +94,13 @@ export class PersistentObjectAttributePresenter extends WebComponent {
         if (nolabel !== undefined)
             this.noLabel = nolabel === "true";
 
+        // The presenter type hint picks a registered presenter while the attribute keeps its type, which is sent back to the service
+        const presenter = attribute.getTypeHint("presenter", undefined, undefined);
+
         let attributeType: string;
-        if (Vidyano.DataType.isNumericType(attribute.type))
+        if (presenter && PersistentObjectAttributeRegister.get(presenter))
+            attributeType = presenter;
+        else if (Vidyano.DataType.isNumericType(attribute.type))
             attributeType = "Numeric";
         else if (Vidyano.DataType.isDateTimeType(attribute.type))
             attributeType = "DateTime";

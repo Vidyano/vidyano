@@ -104,6 +104,32 @@ test.describe('Cell type registry', () => {
         }
     });
 
+    test('a presenter type hint picks the cell type registered under its name', { annotation: [{ type: 'case', description: 'cells.base-reg-presenter-hint' }] }, async ({ page }) => {
+        await gridPage(page);
+        await page.evaluate(() => {
+            const Base = customElements.get('vi-query-grid-cell-default') as any;
+            class PresenterHintQueryGridCell extends Base {}
+            customElements.define('presenter-hint-query-grid-cell', PresenterHintQueryGridCell);
+            Base.registerCellType('PresenterHint', PresenterHintQueryGridCell);
+        });
+
+        try {
+            await loadQuery(page);
+            await setColumnHints(page, 'FirstName', { presenter: 'PresenterHint' });
+            await setColumnHints(page, 'LastName', { presenter: 'DoesNotExist' });
+            await setColumnHints(page, 'IsActive', { presenter: 'PresenterHint' });
+
+            const grid = await mountLoaded(page);
+            const cells = await rowCells(grid, 0);
+            expect([cells.FirstName.tag, cells.LastName.tag, cells.IsActive.tag]).toEqual(['presenter-hint-query-grid-cell', 'vi-query-grid-cell-default', 'presenter-hint-query-grid-cell']);
+            expect(cells.FirstName.text).toBe('Aaron');
+            expect(await page.evaluate(() => (window as any).q.getColumn('FirstName').type)).toBe('String');
+        }
+        finally {
+            await page.evaluate(() => (customElements.get('vi-query-grid-cell-default') as any).registerCellType('PresenterHint', undefined));
+        }
+    });
+
     test('overriding Boolean with the default cell renders text', { annotation: [{ type: 'case', description: 'cells.base-reg-override-builtin' }] }, async ({ page }) => {
         await gridPage(page);
         await page.evaluate(() => {
