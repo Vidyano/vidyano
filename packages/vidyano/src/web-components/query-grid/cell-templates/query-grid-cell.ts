@@ -358,7 +358,7 @@ export abstract class QueryGridCell extends WebComponent {
 
     /**
      * Renders the cells of the matching columns with a template, inside the default cell.
-     * A cell type registered for the column's type takes precedence over every template,
+     * A cell type registered for the column's type or presenter type hint takes precedence over every template,
      * and the latest registered template that matches wins. A value with a displayformat type hint shows the formatted text instead.
      * Cells that already show a column pick up a change with their next value.
      * @param typeOrPredicate The column type, or a predicate over the column (e.g. on a type hint or the column name).
@@ -388,10 +388,10 @@ export abstract class QueryGridCell extends WebComponent {
     }
 
     /**
-     * Gets the template that renders the cells of a column, or undefined when a cell type is registered for its type or no template matches.
+     * Gets the template that renders the cells of a column, or undefined when a cell type is registered for the column or no template matches.
      */
     static getCellTemplate(column: QueryGridColumn | Vidyano.QueryColumn): QueryGridCellTemplate | undefined {
-        if (!column || registeredQueyGridCellTypes[column.type])
+        if (!column || registeredCellType(column))
             return undefined;
 
         const queryColumn = column instanceof QueryGridColumn ? column.column : column;
@@ -404,11 +404,11 @@ export abstract class QueryGridCell extends WebComponent {
     }
 
     /**
-     * Gets the cell class to create for a column: the cell type registered for its type, else the default cell,
-     * which renders the column's cell template when one matches.
+     * Gets the cell class to create for a column: the cell type registered under its presenter type hint, else the one registered for its type,
+     * else the default cell, which renders the column's cell template when one matches.
      */
     static resolveCellType(column: QueryGridColumn | Vidyano.QueryColumn): QueryGridCellConstructor {
-        return registeredQueyGridCellTypes[column.type] || QueryGridCell.defaultCellType;
+        return registeredCellType(column) || QueryGridCell.defaultCellType;
     }
 }
 
@@ -428,3 +428,10 @@ type CellTemplateRegistration = { matches: QueryGridCellTemplatePredicate; rende
 const registeredQueyGridCellTypes: { [type: string]: QueryGridCellConstructor} = {};
 const registeredCellTemplates: CellTemplateRegistration[] = [];
 let cellTemplatesVersion = 0;
+
+function registeredCellType(column: QueryGridColumn | Vidyano.QueryColumn): QueryGridCellConstructor | undefined {
+    const queryColumn = column instanceof QueryGridColumn ? column.column : column;
+    const presenter = queryColumn.getTypeHint?.("presenter");
+
+    return (presenter && registeredQueyGridCellTypes[presenter]) || registeredQueyGridCellTypes[column.type];
+}

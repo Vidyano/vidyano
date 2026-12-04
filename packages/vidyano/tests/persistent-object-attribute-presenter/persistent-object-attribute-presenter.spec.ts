@@ -174,6 +174,20 @@ test.describe.serial('PersistentObjectAttributePresenter', () => {
             const child = presenter.locator('vi-persistent-object-attribute-string');
             await expect(child).toHaveCount(1);
         });
+
+        test('presenter type hint renders the presenter registered under its name and keeps the type', async () => {
+            const presenter = await setupPresenter('PresenterString');
+
+            await expect(presenter.locator('vi-persistent-object-attribute-multi-line-string')).toHaveCount(1);
+            await expect(presenter.locator('vi-persistent-object-attribute-string')).toHaveCount(0);
+            await expect(presenter).toHaveAttribute('type', 'String');
+        });
+
+        test('presenter type hint without a registered presenter falls back to the type', async () => {
+            const presenter = await setupPresenter('UnknownPresenterString');
+
+            await expect(presenter.locator('vi-persistent-object-attribute-string')).toHaveCount(1);
+        });
     });
 
     test.describe('Attribute Reflection', () => {

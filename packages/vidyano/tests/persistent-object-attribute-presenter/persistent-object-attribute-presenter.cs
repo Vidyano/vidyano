@@ -65,6 +65,16 @@ builder.AddVidyanoMinimal<MockContext>(vidyano => vidyano
         nonEditAttr.DataType = "String";
         nonEditAttr.DataTypeHints = "nonedit=true";
 
+        // Attribute with presenter type hint naming a registered presenter
+        var presenterAttr = po.GetOrCreateAttribute(nameof(Mock_Item.PresenterString));
+        presenterAttr.DataType = "String";
+        presenterAttr.DataTypeHints = "presenter=MultiLineString";
+
+        // Attribute with presenter type hint naming no registered presenter
+        var unknownPresenterAttr = po.GetOrCreateAttribute(nameof(Mock_Item.UnknownPresenterString));
+        unknownPresenterAttr.DataType = "String";
+        unknownPresenterAttr.DataTypeHints = "presenter=DoesNotExist";
+
         // Hidden attribute
         var hiddenAttr = po.GetOrCreateAttribute(nameof(Mock_Item.HiddenString));
         hiddenAttr.DataType = "String";
@@ -150,4 +160,6 @@ public class Mock_Item
     public string? NoLabelString { get; set; } = "No Label";
     public string? NonEditString { get; set; } = "Non Edit";
     public string? HiddenString { get; set; } = "Hidden";
+    public string? PresenterString { get; set; } = "Presenter";
+    public string? UnknownPresenterString { get; set; } = "Unknown Presenter";
 }
