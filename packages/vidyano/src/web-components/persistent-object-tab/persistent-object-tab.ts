@@ -84,7 +84,8 @@ export class PersistentObjectTab extends ConfigurableWebComponent {
         const presenter = <PersistentObjectAttributePresenter>e.composedPath()[0];
         this._attributePresenters.push(presenter);
 
-        if (this._attributePresenters.length < this.tab.attributes.length)
+        // Hidden attributes get no presenter, so only the visible ones can report in.
+        if (this._attributePresenters.length < this.tab.attributes.filter(a => a.isVisible).length)
             return;
 
         this._attributePresenters = this._attributePresenters.sort((attr1, attr2) => attr1.attribute.offset - attr2.attribute.offset);
